@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DineWise — Discover. Compare. Dine.</title>
+    <meta name="description" content="DineWise: a single-page app for discovering and comparing local eateries. Built by Culinary Coders for the NYU Tandon LeetCode Bootcamp." />
+
+    <!-- Distinctive editorial typography pairing: Fraunces (display) + Inter Tight (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<!-- ====================== HEADER ====================== -->
+<header class="site-header">
+    <div class="brand">
+        <span class="brand-mark">D/W</span>
+        <div class="brand-text">
+            <h1>DineWise</h1>
+            <p>Culinary Coders · NYU Tandon</p>
+        </div>
+    </div>
+
+    <nav class="main-nav">
+        <button class="nav-btn active" data-view="discover">Discover</button>
+        <button class="nav-btn" data-view="compare">Compare</button>
+        <button class="nav-btn" data-view="locator">Near Me</button>
+        <button class="nav-btn" data-view="wishlist">Wishlist <span id="wishlist-count" class="badge-count">0</span></button>
+        <button class="nav-btn" data-view="notifications">Alerts <span id="notif-count" class="badge-count badge-alert">0</span></button>
+    </nav>
+
+    <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="status-text">Live · Yelp Fusion</span>
+    </div>
+</header>
+
+<main>
+
+<!-- ====================== DISCOVER VIEW ====================== -->
+<section class="view active" id="view-discover">
+    <div class="hero">
+        <p class="eyebrow">DineWise · Spring 2026</p>
+        <h2 class="hero-title">
+            Find your <em>next</em> favorite<br />
+            place to eat.
+        </h2>
+        <p class="hero-sub">
+            Live restaurant data from Yelp Fusion. Search, filter, and save
+            spots that match your taste — all in one place.
+        </p>
+
+        <!-- Search bar with live autocomplete -->
+        <div class="search-bar">
+            <div class="search-field">
+                <label>What</label>
+                <input id="search-term" type="text" placeholder="pizza, sushi, ramen…" autocomplete="off" />
+                <ul id="autocomplete-dropdown" class="autocomplete-dropdown"></ul>
+            </div>
+            <div class="search-field">
+                <label>Where</label>
+                <input id="search-location" type="text" placeholder="New York City" value="New York City" />
+            </div>
+            <div class="search-field narrow">
+                <label>Price</label>
+                <select id="search-price">
+                    <option value="">Any</option>
+                    <option value="1">$</option>
+                    <option value="2">$$</option>
+                    <option value="3">$$$</option>
+                    <option value="4">$$$$</option>
+                    <option value="1,2">$ – $$</option>
+                    <option value="2,3">$$ – $$$</option>
+                </select>
+            </div>
+            <div class="search-field narrow">
+                <label>Sort</label>
+                <select id="search-sort">
+                    <option value="best_match">Best match</option>
+                    <option value="rating">Rating</option>
+                    <option value="review_count">Most reviewed</option>
+                    <option value="distance">Distance</option>
+                </select>
+            </div>
+            <button id="search-btn" class="search-submit">Search</button>
+        </div>
+    </div>
+
+    <div class="results-meta" id="results-meta"></div>
+    <div class="results-grid" id="results-grid">
+        <!-- Result cards injected by JS -->
+        <div class="empty-state">
+            <p>Hit <strong>Search</strong> to load live restaurant data.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ====================== COMPARE VIEW ====================== -->
+<section class="view" id="view-compare">
+    <h2 class="view-title">Side-by-side <em>comparison</em></h2>
+    <p class="view-sub">
+        Enter two Yelp business IDs (or pick from search results) and we'll
+        run the popularity heuristic — Rating × Review Count — to crown a winner.
+    </p>
+
+    <div class="compare-controls">
+        <div class="search-field">
+            <label>Restaurant 1 (Yelp ID)</label>
+            <input id="compare-id1" type="text" value="katzs-delicatessen-new-york" />
+        </div>
+        <div class="vs">vs</div>
+        <div class="search-field">
+            <label>Restaurant 2 (Yelp ID)</label>
+            <input id="compare-id2" type="text" value="lindustrie-pizzeria-brooklyn" />
+        </div>
+        <button id="compare-btn" class="search-submit">Compare</button>
+    </div>
+
+    <div id="compare-results" class="compare-results"></div>
+</section>
+
+<!-- ====================== LOCATOR VIEW ====================== -->
+<section class="view" id="view-locator">
+    <h2 class="view-title">Near <em>me</em></h2>
+    <p class="view-sub">
+        Geospatial search powered by Yelp's lat/lng query engine. Distance is
+        computed in meters and cast to miles client-side.
+    </p>
+
+    <div class="locator-controls">
+        <div class="locator-info">
+            <strong>Search center:</strong>
+            <span id="locator-coords">40.6943, −73.9868 · NYU Tandon</span>
+        </div>
+        <div class="search-field narrow">
+            <label>Radius</label>
+            <select id="locator-radius">
+                <option value="500">500 m</option>
+                <option value="1000">1 km</option>
+                <option value="1609" selected>1 mi</option>
+                <option value="3219">2 mi</option>
+                <option value="8047">5 mi</option>
+            </select>
+        </div>
+        <button id="locator-btn" class="search-submit">Find restaurants</button>
+        <button id="locator-geo-btn" class="ghost-btn" title="Use my location">📍 My location</button>
+    </div>
+
+    <div class="results-grid" id="locator-grid"></div>
+</section>
+
+<!-- ====================== WISHLIST VIEW ====================== -->
+<section class="view" id="view-wishlist">
+    <h2 class="view-title">Your <em>wishlist</em></h2>
+    <p class="view-sub">
+        Saved restaurants live in our SQLite database, linked to your user
+        account through a foreign-key relationship.
+    </p>
+    <div id="wishlist-grid" class="results-grid"></div>
+</section>
+
+<!-- ====================== NOTIFICATIONS VIEW ====================== -->
+<section class="view" id="view-notifications">
+    <div class="notif-header">
+        <h2 class="view-title">Event <em>alerts</em></h2>
+        <button id="mark-all-read" class="ghost-btn">Mark all as read</button>
+    </div>
+    <p class="view-sub">
+        Notifications join the Event and Notification tables. Read state is
+        tracked per-user with a boolean flag.
+    </p>
+    <ul id="notif-list" class="notif-list"></ul>
+</section>
+
+</main>
+
+<!-- ====================== DETAIL MODAL ====================== -->
+<div id="modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+        <button class="modal-close" id="modal-close">×</button>
+        <div id="modal-body"></div>
+    </div>
+</div>
+
+<!-- ====================== TOAST ====================== -->
+<div id="toast" class="toast"></div>
+
+<!-- ====================== FOOTER ====================== -->
+<footer class="site-footer">
+    <div class="footer-row">
+        <div>
+            <strong>DineWise</strong> · NYU Tandon LeetCode Bootcamp · Spring 2026
+        </div>
+        <div class="footer-team">
+            Team Culinary Coders: Aman · Chunck · Ishmam · Allen · Matt
+        </div>
+    </div>
+    <div class="footer-row tech">
+        <span>Backend</span><span>Flask · SQLite · Yelp Fusion API</span>
+        <span>Frontend</span><span>Vanilla JS · Custom CSS</span>
+        <span>Auth</span><span>Firebase JWT (planned)</span>
+    </div>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
